@@ -48,7 +48,14 @@ try{
    assert.equal(await intro.count(),0);
    await page.locator('.subject-portal .subject-tile').first().click();
    if(await page.locator('.dock').isVisible())await page.getByRole('button',{name:'关闭 AI 右栏'}).click();
-   await page.locator('.subject-portal .subject-tile').filter({hasText:'知识图谱'}).click();
+   await page.getByRole('button',{name:'打开全站搜索',exact:true}).click();
+   await page.getByLabel('搜索功能与科目').fill('多窗口工作区');
+   await page.getByRole('option').filter({hasText:'多窗口工作区'}).click();
+   await page.locator('[data-workspace-ready="true"]').waitFor({timeout:20000});
+   await page.getByRole('button',{name:'工作区：教材研读',exact:true}).click();
+   await page.getByRole('button',{name:'打开工作区：错题复习',exact:true}).click();
+   await page.waitForFunction(()=>Object.values(JSON.parse(localStorage.getItem('evera-next-demo-v1')).workspaceLayouts||{}).some(l=>l.panels&&l.panels.wrong));
+   await page.getByRole('button',{name:'知识图谱',exact:true}).click();
    await page.locator('.graph-frame[data-graph-state="ready"]').waitFor({timeout:30000});
    assert(await page.locator('.graph-canvas canvas').count()>0);
    await page.locator('.graph-list-item').filter({hasText:'操作系统'}).first().click();

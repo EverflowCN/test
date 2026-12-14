@@ -1,7 +1,7 @@
 {
   "name": "evera-next",
   "private": true,
-  "version": "0.2.8",
+  "version": "0.2.9",
   "type": "module",
   "scripts": {
     "dev": "npm run build:graph && npm run build:canvas && vite --open /app.html",
@@ -19,7 +19,9 @@
     "lucide-react": "0.468.0",
     "core-js": "3.41.0",
     "@antv/g6": "5.1.1",
-    "@xyflow/react": "12.11.5"
+    "@xyflow/react": "12.11.5",
+    "dockview-react": "8.9.1",
+    "cmdk": "1.1.1"
   },
   "devDependencies": {
     "vite": "6.1.0",
