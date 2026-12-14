@@ -27,7 +27,10 @@ jobs:
           test -f dist/safe.html
           test -f dist/release.json
           test -s dist/graph/engine-v027.js
-          test -s dist/canvas/engine-v028.js
+          test -s dist/canvas/engine-v031.js
+          test -s dist/graphlens/index.html
+          test -s dist/graphlens/LICENSE.txt
+          test -s dist/graphlens/THIRD_PARTY_NOTICES.txt
           test -s dist/THIRD_PARTY_NOTICES.txt
           ! grep -q '/src/main.jsx' dist/index.html
           node -e "const r=require('./dist/release.json');if(!require('fs').existsSync('dist/'+r.bundle))process.exit(1)"

@@ -7,3 +7,5 @@ dist/
 public/graph/
 
 public/canvas/
+
+public/graphlens/

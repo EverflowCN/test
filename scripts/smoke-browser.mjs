@@ -25,7 +25,7 @@ try{
   assert(found,'Online release marker does not match this build');
  }
  for(const [name,engine,viewport] of [['Chromium desktop',chromium,{width:1440,height:900}],['WebKit tablet',webkit,{width:1024,height:768}],['WebKit mobile',webkit,{width:390,height:844}]]){
-  const browser=await engine.launch({headless:true});
+  const browser=await engine.launch({headless:true,...(engine===chromium?{args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']}:{})});
   try{
    const page=await browser.newPage({viewport});const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -63,6 +63,11 @@ try{
    await page.getByRole('button',{name:'保存笔记',exact:true}).click();
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('evera-next-demo-v1')).notes.some(n=>n.title==='编辑器回归测试'&&n.doc?.type==='doc'));
    await page.getByRole('button',{name:'知识图谱',exact:true}).click();
+   await page.locator('.lens-frame[data-lens-state="ready"],.lens-frame[data-lens-state="error"]').waitFor({timeout:45000});
+   const lensState=await page.locator('.lens-frame').getAttribute('data-lens-state');
+   if(name==='Chromium desktop'){assert.equal(lensState,'ready',await page.locator('.lens-frame').innerText());assert(await page.frameLocator('iframe[title="Graph Lens Lite 原生图谱工作台"]').locator('canvas').count()>0)}
+   else if(lensState==='error')console.log('Graph Lens unavailable on '+name+'; verify G6 fallback');
+   await page.getByRole('button',{name:'兼容图谱',exact:true}).click();
    await page.locator('.graph-frame[data-graph-state="ready"]').waitFor({timeout:30000});
    assert(await page.locator('.graph-canvas canvas').count()>0);
    await page.locator('.graph-list-item').filter({hasText:'操作系统'}).first().click();
@@ -71,14 +76,15 @@ try{
    await page.getByRole('button',{name:'返回全局',exact:true}).click();
    await page.locator('.graph-frame[data-graph-state="ready"]').waitFor({timeout:30000});
    await page.getByRole('button',{name:'打开知识画布',exact:true}).click();
-   await page.locator('.canvas-frame[data-canvas-state="ready"]').waitFor({timeout:30000});
+   await page.locator('.canvas-frame[data-canvas-state="ready"],.canvas-frame[data-canvas-state="error"]').waitFor({timeout:30000});assert.equal(await page.locator('.canvas-frame').getAttribute('data-canvas-state'),'ready',await page.locator('.canvas-frame').innerText());
    assert(await page.locator('.react-flow__node').count()>0);
    await page.getByLabel('画布笔记内容').fill('回归测试笔记');
    await page.getByRole('button',{name:'添加笔记节点',exact:true}).click();
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('evera-next-demo-v1')).canvasDrafts?.['408']?.nodes.some(n=>n.text==='回归测试笔记'));
    await page.getByRole('button',{name:'返回知识图谱',exact:true}).click();
-   await page.getByRole('button',{name:'打开知识画布',exact:true}).click();
-   await page.locator('.canvas-frame[data-canvas-state="ready"]').waitFor({timeout:30000});
+   await page.getByRole('button',{name:'兼容图谱',exact:true}).click();
+   await page.getByRole('button',{name:'打开知识画布',exact:true}).first().click();
+   await page.locator('.canvas-frame[data-canvas-state="ready"],.canvas-frame[data-canvas-state="error"]').waitFor({timeout:30000});assert.equal(await page.locator('.canvas-frame').getAttribute('data-canvas-state'),'ready',await page.locator('.canvas-frame').innerText());
    await page.locator('.react-flow__node').filter({hasText:'回归测试笔记'}).waitFor();
    const dl=page.waitForEvent('download');await page.getByRole('button',{name:'导出 Obsidian Canvas',exact:true}).click();assert.equal((await dl).suggestedFilename(),'Everflow-408.canvas');
    await page.getByRole('button',{name:'题库与考场',exact:true}).click();

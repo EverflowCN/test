@@ -10,10 +10,10 @@ export function CanvasPage({state,patch,go,setContext}){
  const graph=React.useMemo(()=>buildKnowledgeGraph(state.subject,state.importedResources,state.wrong),[state.subject,state.importedResources,state.wrong]);
  const dark=state.mode==='dark'||state.mode==='system'&&typeof matchMedia==='function'&&matchMedia('(prefers-color-scheme: dark)').matches;
  const id=state.subject,allowed=k=>modules.some(m=>m.id===k&&visible(m,state));
- React.useEffect(()=>{let active=true,dispose;S('loading');const initial=normalizeCanvas(state.canvasDrafts?.[id],graph);latest.current=initial;
- loadEngine({global:'EverflowCanvas',path:'./canvas/engine-v028.js',method:'mountCanvas'}).then(engine=>{if(!active||!host.current)return;
- dispose=engine.mountCanvas(host.current,{graph,initial,dark,onReady:()=>{if(active)S('ready')},onError:e=>{if(active)S('error:'+e)},onSelect:nodeId=>{if(active)A(nodeId)},onChange:next=>{if(!active)return;latest.current=normalizeCanvas(next,graph);const draft=latest.current;patch(s=>({canvasDrafts:{...s.canvasDrafts,[id]:draft}}))}});
- }).catch(e=>{if(active)S('error:'+String(e.message||e))});return()=>{active=false;if(dispose)dispose()};
+ React.useEffect(()=>{let active=true,dispose;S('loading');const timeout=setTimeout(()=>{if(active)S('error:画布初始化超时')},20000);const initial=normalizeCanvas(state.canvasDrafts?.[id],graph);latest.current=initial;
+ loadEngine({global:'EverflowCanvas',path:'./canvas/engine-v031.js',method:'mountCanvas'}).then(engine=>{if(!active||!host.current)return;
+ dispose=engine.mountCanvas(host.current,{graph,initial,dark,onReady:()=>{clearTimeout(timeout);if(active)S('ready')},onError:e=>{clearTimeout(timeout);if(active)S('error:'+e)},onSelect:nodeId=>{if(active)A(nodeId)},onChange:next=>{if(!active)return;latest.current=normalizeCanvas(next,graph);const draft=latest.current;patch(s=>({canvasDrafts:{...s.canvasDrafts,[id]:draft}}))}});
+ }).catch(e=>{if(active)S('error:'+String(e.message||e))});return()=>{active=false;clearTimeout(timeout);if(dispose)dispose()};
  },[id,graph,dark,revision]);
  const node=graph.nodes.find(n=>n.id===selected);
  const download=()=>{const json=JSON.stringify(toJsonCanvas(latest.current||state.canvasDrafts?.[id],graph),null,2);const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Everflow-'+id+'.canvas';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};

@@ -3,7 +3,7 @@ import {buildKnowledgeGraph,graphSlice,resolveGraphNode} from './model.js';
 import {loadGraphEngine} from './load.js';
 import {Button,Heading,Icon} from '../ui/primitives.jsx';
 import {ArcSelect} from '../ui/ArcSelect.jsx';
-import {makePaper} from '../domain/assessment.js';
+import {destination,openGraphNode} from './navigation.js';
 import {modules,visible} from '../config/registry.js';
 import './graph.css';
 const kindNames={subject:'科目',topic:'知识点',question:'试题',resource:'教材',course:'课程'};
@@ -22,11 +22,7 @@ export function KnowledgeGraph({state,patch,go,setContext}){
  loadGraphEngine().then(engine=>{if(!active||!host.current)return;const el=host.current;const result=engine.createGraph(el,sliced,{view:view==='review'?'network':view,review:view==='review',dark:modeDark,focus,onSelect:select});g=result.graph;instance.current=g;return result.ready.then(()=>{if(!active)return;U('ready');if(typeof ResizeObserver==='function'){let oldW=el.clientWidth,oldH=el.clientHeight;observer=new ResizeObserver(()=>{if(!active)return;const w=el.clientWidth,h=el.clientHeight;if(w>0&&h>0&&(w!==oldW||h!==oldH)){oldW=w;oldH=h;g.setSize(w,h);Promise.resolve(g.fitView()).catch(()=>{})}});observer.observe(el)}})}).catch(e=>{if(active)U('error:'+String(e.message||e))});
  return()=>{active=false;observer?.disconnect();if(g){try{g.destroy()}catch{}}instance.current=null}
  },[sliced,view,modeDark,retry]);
- const open=()=>{if(!node||!ref)return;if(node.kind==='resource'&&allowed('knowledge')){patch({resume:{page:'knowledge',subject:node.subject,resourceId:node.ref}});go('knowledge')}
- else if(node.kind==='course'&&allowed('courses')){patch({resume:{page:'courses',subject:node.subject,resourceId:node.ref}});go('courses')}
- else if(node.kind==='question'&&allowed('bank')){const paper=makePaper(node.subject,[ref]);patch(s=>({resume:{page:'bank',subject:node.subject},practiceDrafts:{...s.practiceDrafts,[node.subject]:{paper,index:0,answers:{},flags:[],revealed:false}}}));go('bank')}
- else if(node.kind==='topic'&&allowed('bank')){patch({resume:{page:'bank',subject:node.subject,topic:node.topic}});go('bank')}};
- const dest=node?.kind==='resource'?'knowledge':node?.kind==='course'?'courses':['question','topic'].includes(node?.kind)?'bank':null;
+ const dest=destination(node),open=()=>openGraphNode(node,ref,patch,go);
  return <div className="graph-page"><Heading eyebrow="EVERFLOW / KNOWLEDGE GRAPH" title="知识图谱" desc="基于 AntV G6 开源引擎 · 当前科目 · 现有模拟资源及本地错题"/>
  <div className="graph-controls">{allowed("canvas")&&<Button onClick={()=>go("canvas")} icon="Network">打开知识画布</Button>}<ArcSelect label="图谱视图" value={view} options={views} onChange={V}/><input aria-label="搜索图谱" placeholder="搜索知识点、教材、题目" value={query} onChange={e=>{Q(e.target.value);F(null)}}/>{focus&&<Button onClick={()=>F(null)}>返回全局</Button>}<Button onClick={()=>{const g=instance.current;if(g)Promise.resolve(g.fitView()).catch(()=>{})}}>适应视图</Button></div>
  <div className="graph-filters">{['question','resource','course'].map(k=><label key={k}><input type="checkbox" checked={kinds.includes(k)} onChange={e=>K(old=>e.target.checked?[...old,k]:old.filter(x=>x!==k))}/>{kindNames[k]}</label>)}<small>{sliced.nodes.length} 节点 · {sliced.edges.length} 关系</small></div>
