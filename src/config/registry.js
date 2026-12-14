@@ -1,6 +1,6 @@
 // All menus, capabilities, subjects and themes have one source of truth.
 export const modules=[
- {id:'home',name:'今日学习',icon:'House',group:'学习'},
+ {id:'home',name:'选择科目',icon:'House',group:'学习'},
  {id:'courses',name:'课程中心',icon:'PlayCircle',group:'学习'},
  {id:'bank',name:'题库与考场',icon:'ClipboardList',group:'学习'},
  {id:'knowledge',name:'知识库与教材',icon:'BookOpen',group:'学习'},
