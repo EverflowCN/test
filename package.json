@@ -1,14 +1,14 @@
 {
   "name": "evera-next",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/inline-preview.mjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
-    "preview:html": "npm run build && node scripts/inline-preview.mjs"
+    "preview:html": "npm run build"
   },
   "dependencies": {
     "react": "18.3.1",
