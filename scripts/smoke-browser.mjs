@@ -33,6 +33,19 @@ try{
    page.on('response',r=>{if(r.status()>=400&&['script','stylesheet'].includes(r.request().resourceType()))errors.push(r.status()+' '+r.url())});
    const response=await page.goto(url.href,{waitUntil:'load'});assert(response?.ok(),'Page HTTP failed');
    await page.locator('html[data-evera-ready="true"]').waitFor({timeout:20000});
+   const intro=page.getByTestId('countdown-intro');
+   await intro.waitFor();
+   assert(await page.getByTestId('countdown-days').isVisible());
+   await page.getByRole('button',{name:'进入学习',exact:false}).click();
+   await page.locator('.subject-portal .subject-tile').first().waitFor();
+   await page.reload();await page.locator('html[data-evera-ready="true"]').waitFor();
+   await intro.waitFor();
+   await page.getByLabel('下次不再显示').check();
+   await page.getByRole('button',{name:'进入学习',exact:false}).click();
+   await page.locator('.subject-portal .subject-tile').first().waitFor();
+   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('evera-next-demo-v1')).countdownEnabled===false);
+   await page.reload();await page.locator('html[data-evera-ready="true"]').waitFor();
+   assert.equal(await intro.count(),0);
    await page.locator('.subject-portal .subject-tile').first().click();
    if(await page.locator('.dock').isVisible())await page.getByRole('button',{name:'关闭 AI 右栏'}).click();
    await page.getByRole('button',{name:'真题与模考',exact:false}).click();
@@ -47,6 +60,12 @@ try{
    await page.getByRole('button',{name:'考场',exact:true}).first().click();
    await page.locator('.examroom').waitFor();assert.equal(await page.locator('.dock').count(),0);
    page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'交卷',exact:true}).click();await page.locator('.shell').waitFor();
+   await page.getByRole('button',{name:'外观与模块',exact:true}).click();
+   await page.getByLabel('每次进入网站显示考研倒计时').check();
+   await page.getByRole('button',{name:'预览倒计时',exact:true}).click();
+   await intro.waitFor();await page.getByRole('button',{name:'进入学习',exact:false}).click();
+   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('evera-next-demo-v1')).countdownEnabled===true);
+   await page.reload();await page.locator('html[data-evera-ready="true"]').waitFor();await intro.waitFor();
    assert.deepEqual(errors,[]);console.log('PASS '+name+' '+base+' — mount, subject, practice, resume, exam isolation');
   }finally{await browser.close()}
  }
