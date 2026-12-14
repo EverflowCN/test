@@ -9,6 +9,7 @@ export const modules=[
  {id:'workspace',name:'多窗口工作区',icon:'PanelsTopLeft',group:'工作区'},
  {id:'chat',name:'AI 助手',icon:'MessageSquare',group:'工作区'},
  {id:'canvas',name:'知识画布',icon:'Network',group:'工作区'},
+ {id:'export',name:'导出工作室',icon:'Printer',group:'工作区'},
  {id:'notes',name:'我的笔记',icon:'NotebookPen',group:'工作区'},
  {id:'settings',name:'外观与模块',icon:'Settings',group:'管理',required:true},
  {id:'admin',name:'考试管理',icon:'ShieldCheck',group:'管理',admin:true,required:true}

@@ -32,6 +32,7 @@ jobs:
           test -s dist/graphlens/LICENSE.txt
           test -s dist/graphlens/THIRD_PARTY_NOTICES.txt
           test -s dist/THIRD_PARTY_NOTICES.txt
+          test -s dist/export-engine/paged-0.4.3.js
           ! grep -q '/src/main.jsx' dist/index.html
           node -e "const r=require('./dist/release.json');if(!require('fs').existsSync('dist/'+r.bundle))process.exit(1)"
           touch dist/.nojekyll

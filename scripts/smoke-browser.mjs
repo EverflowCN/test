@@ -25,6 +25,7 @@ try{
   assert(found,'Online release marker does not match this build');
  }
  for(const [name,engine,viewport] of [['Chromium desktop',chromium,{width:1440,height:900}],['WebKit tablet',webkit,{width:1024,height:768}],['WebKit mobile',webkit,{width:390,height:844}]]){
+  if(process.env.EVERA_EXPORT_ONLY&&engine!==chromium)continue;
   const browser=await engine.launch({headless:true,...(engine===chromium?{args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']}:{})});
   try{
    const page=await browser.newPage({viewport});const errors=[];
@@ -48,6 +49,20 @@ try{
    assert.equal(await intro.count(),0);
    await page.locator('.subject-portal .subject-tile').first().click();
    if(await page.locator('.dock').isVisible())await page.getByRole('button',{name:'关闭 AI 右栏'}).click();
+   await page.getByRole('button',{name:'导出工作室',exact:true}).click();
+   await page.getByRole('button',{name:'生成分页预览',exact:true}).click();
+   await page.locator('.export-preview[data-export-status="ready"],.export-preview[data-export-status="error"]').waitFor({timeout:85000});
+   assert.equal(await page.locator('.export-preview').getAttribute('data-export-status'),'ready',await page.locator('.export-preview').innerText());
+   const exportFrame=page.frameLocator('iframe[title="Paged.js 纸张预览"]');
+   const pages=await exportFrame.locator('.pagedjs_page').count();assert(pages>0&&pages%2===0);
+   assert((await exportFrame.locator('body').innerText()).includes('经典五段流水线'));
+   await page.getByRole('button',{name:'答案册',exact:true}).click();
+   await page.getByRole('button',{name:'生成分页预览',exact:true}).click();
+   await page.locator('.export-preview[data-export-status="ready"],.export-preview[data-export-status="error"]').waitFor({timeout:85000});
+   assert.equal(await page.locator('.export-preview').getAttribute('data-export-status'),'ready',await page.locator('.export-preview').innerText());
+   assert((await exportFrame.locator('body').innerText()).includes('参考答案与解析'));
+   console.log('PASS '+name+' — Paged.js question and answer pagination');
+   if(process.env.EVERA_EXPORT_ONLY){assert.deepEqual(errors,[]);continue}
    await page.getByRole('button',{name:'打开全站搜索',exact:true}).click();
    await page.locator('[cmdk-input]').fill('多窗口工作区');
    await page.getByRole('option').filter({hasText:'多窗口工作区'}).click();

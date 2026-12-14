@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   preview:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,9 +27,12 @@ jobs:
           test -s dist/graphlens/LICENSE.txt
           test -s dist/graphlens/THIRD_PARTY_NOTICES.txt
           test -s dist/THIRD_PARTY_NOTICES.txt
+          test -s dist/export-engine/paged-0.4.3.js
           ! grep -q '/src/main.jsx' dist/index.html
           node -e "const r=require('./dist/release.json');if(!require('fs').existsSync('dist/'+r.bundle))process.exit(1)"
       - uses: actions/upload-artifact@v4
         with:
           name: evera-browser-preview
           path: dist/Evera_Preview.html
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:export
