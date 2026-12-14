@@ -1,7 +1,7 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {ReactFlow,Controls,MiniMap,Background,useNodesState,useEdgesState,addEdge,MarkerType} from '@xyflow/react';
-import flowCss from '@xyflow/react/style.css?inline';
+import flowCss from '@xyflow/react/dist/style.css?inline';
 import {normalizeCanvas} from './model.js';
 let next=0;
 const makeId=()=> 'note:'+Date.now().toString(36)+'-'+(++next).toString(36)+'-'+Math.random().toString(36).slice(2,7);
