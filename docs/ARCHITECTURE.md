@@ -1,0 +1,10 @@
+# Evera Next architecture v0.1
+
+- Registry declares module, subject, question type, theme. The shell handles navigation and context. Theme values never change score or permissions.
+- Domain functions are pure: paper creation, item IDs, objective grading, publication gate, rank. All entry points use a single AnswerCard and QuestionRenderer. PaperItem references Question ID/version, not copied stems. Published snapshots should be immutable on server.
+- Content demo is intentionally original. Production: validate manifest, provenance, copyright, file checksum, edition and version. Store PDF/EPUB objects outside git. Book edition -> PDF page index / printed label -> chunk and coordinates -> knowledge node -> question/course relation. Do not claim sample pages as verified textbooks.
+- State: localStorage demo only, never write existing Everflow records. Replace with repository interfaces, Supabase Auth and RLS, server-controlled exam state, answer key protection, idempotent submission, immutable publication/rank snapshots, audit logs. No user API keys in client.
+- AI: current page context and shared message thread; exam guard disables all UI channels in demo. Production server must also deny tool/API access based on authenticated exam session. The existing everflow-paper/apps/chat-next can supply adapters after review. No arbitrary execution of generated HTML in main origin.
+- Migrate old course progress, bank normalization, AI tool allowlist and assets incrementally. Preserve original IDs; verify counts and account scopes. Replace legacy code only after parity tests.
+- As the code grows split each domain into packages (pnpm workspace). Avoid premature empty packages. Keep imports directional: config/content/domain -> UI -> pages -> app; domain never depends on UI.
+- Add lint, duplicate/dead code checks, lockfile, CI, browser regression and migration tests when dependencies are installed. This release is a runnable first slice, not a complete production migration. All exam scores and rankings are simulated.
