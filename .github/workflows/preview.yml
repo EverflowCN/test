@@ -16,6 +16,12 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm run preview:html
+      - name: Verify production entry
+        run: |
+          test -f dist/index.html
+          test -f dist/safe.html
+          test -f dist/evera-app-v022.js
+          ! grep -q '/src/main.jsx' dist/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: evera-browser-preview
