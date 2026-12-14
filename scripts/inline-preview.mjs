@@ -1,5 +1,6 @@
 import {readFile,writeFile,unlink} from 'node:fs/promises';
 import {resolve} from 'node:path';
+import {createHash} from 'node:crypto';
 import {transformSync} from '@babel/core';
 import presetEnv from '@babel/preset-env';
 import {parse} from 'acorn';
@@ -13,7 +14,10 @@ if(/\bimport\.meta\b/.test(js))throw Error('Build contains import.meta');
 const legacy=transformSync(js,{sourceType:'script',babelrc:false,configFile:false,comments:false,compact:true,presets:[[presetEnv,{targets:{ie:'11'},modules:false,useBuiltIns:false}]]}).code;
 parse(legacy,{ecmaVersion:5});
 const boot='window.__everaStage="Compatible bundle started";\n(function(){'+legacy+'\n})();';
-await writeFile('dist/evera-app-v022.js',boot);
+const bundle='evera-app-'+createHash('sha256').update(boot).digest('hex').slice(0,16)+'.js';
+await writeFile('dist/'+bundle,boot);
+const release=JSON.parse(await readFile('package.json','utf8')).version;
+await writeFile('dist/release.json',JSON.stringify({version:release,bundle,commit:process.env.GITHUB_SHA||null}));
 const css=html.match(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/);
 if(css){const body=await readFile(resolve('dist',css[1].replace(/^\.\//,'').replace(/^\//,'')),'utf8');html=html.replace(css[0],()=>'<style>'+body.replace(/<\/style/gi,'<\\/style')+'</style>')}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,7 +25,7 @@ const links=subjects.map(s=>'<a href="./safe.html#'+esc(s.id)+'">'+esc(s.name)+'
 html=html.replace(/(<div class="fallback-subjects" id="fallback-subjects">)[\s\S]*?(<\/div>)/,(_,a,b)=>a+links+b);
 const offline=html.replace(source[0],'').replace('</body>',()=>'<script>'+boot.replace(/<\/script/gi,'<\\/script')+'</script></body>');
 await writeFile('dist/Evera_Preview.html',offline);
-await writeFile('dist/index.html',html.replace(source[0],'<script defer src="./evera-app-v022.js"></script>'));
+await writeFile('dist/index.html',html.replace(source[0],'<script defer src="./'+bundle+'"></script>'));
 const safe='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evera 基础兼容版</title><style>body{font:16px/1.75 -apple-system,BlinkMacSystemFont,sans-serif;color:#263630;max-width:760px;margin:auto;padding:24px}a{color:#426d61}section{padding:22px 0;border-top:1px solid #dce4df}article{border-bottom:1px solid #dce4df;padding:12px 0}summary{cursor:pointer;color:#426d61}nav a{display:inline-block;margin-right:16px}small{color:#60746a}</style></head><body><a href="./">返回完整 Evera</a><h1>Evera 基础兼容版</h1><p>此页面不需要 JavaScript。仅供浏览原创模拟资料，不计分、不记录学习进度、无 AI。完整功能需使用主应用。</p><nav>'+subjects.map(s=>'<a href="#'+esc(s.id)+'">'+esc(s.name)+'</a>').join('')+'</nav>'+subjects.map(s=>'<section id="'+esc(s.id)+'"><h2>'+esc(s.name)+'</h2><p>'+esc(s.topics.join(' · '))+'</p><h3>课程目录</h3>'+courses.filter(c=>c.subject===s.id).map(c=>'<p>'+esc(c.title)+' · 示例课时 '+esc(c.lesson)+' / '+esc(c.total)+'</p>').join('')+'<h3>教材与讲义</h3>'+resources.filter(r=>r.subject===s.id).map(r=>'<article><b>'+esc(r.title)+'</b><p>'+esc(r.excerpt)+'</p><small>'+esc(r.rights)+'</small></article>').join('')+'<h3>模拟题阅读</h3>'+questions.filter(q=>q.subject===s.id).map(q=>'<article><small>'+esc(q.topic)+' · 原创模拟题</small><p>'+esc(q.stem)+'</p>'+q.options.map((o,i)=>'<p>'+String.fromCharCode(65+i)+'. '+esc(o)+'</p>').join('')+'<details><summary>查看参考解析</summary><p>'+esc(q.explanation)+'</p></details></article>').join('')+'</section>').join('')+'</body></html>';
 await writeFile('dist/safe.html',safe);
 await unlink('dist/app.html');

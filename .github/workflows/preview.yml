@@ -20,8 +20,9 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/safe.html
-          test -f dist/evera-app-v022.js
+          test -f dist/release.json
           ! grep -q '/src/main.jsx' dist/index.html
+          node -e "const r=require('./dist/release.json');if(!require('fs').existsSync('dist/'+r.bundle))process.exit(1)"
       - uses: actions/upload-artifact@v4
         with:
           name: evera-browser-preview

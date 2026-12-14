@@ -25,15 +25,22 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/safe.html
-          test -f dist/evera-app-v022.js
+          test -f dist/release.json
           ! grep -q '/src/main.jsx' dist/index.html
+          node -e "const r=require('./dist/release.json');if(!require('fs').existsSync('dist/'+r.bundle))process.exit(1)"
           touch dist/.nojekyll
+      - name: Install browser engines
+        run: npx playwright install --with-deps chromium webkit
+      - name: Browser regression at nested /test/ path
+        run: npm run test:browser
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
   deploy:
     needs: build
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -42,3 +49,18 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+  verify-live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Verify actual published URL
+        env:
+          EVERA_TEST_URL: ${{ needs.deploy.outputs.url }}
+        run: npm run test:browser

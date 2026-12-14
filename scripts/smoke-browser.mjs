@@ -1,0 +1,53 @@
+import {chromium,webkit} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+import assert from 'node:assert/strict';
+const release=JSON.parse(await readFile('dist/release.json','utf8'));
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json'};
+let server;
+const remote=process.env.EVERA_TEST_URL;
+if(!remote){
+ server=createServer(async(req,res)=>{
+  try{const path=new URL(req.url,'http://localhost').pathname;
+   if(!path.startsWith('/test/')){res.writeHead(404);return res.end()}
+   const file=resolve('dist',path.slice(6)||'index.html');if(!file.startsWith(resolve('dist')+'/'))throw Error('bad path');
+   res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(await readFile(file));
+  }catch{if(!res.headersSent)res.writeHead(404);res.end()}
+ });await new Promise(r=>server.listen(0,'127.0.0.1',r));
+}
+const base=remote||'http://127.0.0.1:'+server.address().port+'/test/';
+const url=new URL(base);url.searchParams.set('release',release.commit||release.version);
+try{
+ if(remote){
+  let found=false;
+  for(let i=0;i<15;i++){try{const u=new URL('release.json',base);u.searchParams.set('check',Date.now());const response=await fetch(u);const r=await response.json();if(response.ok&&r.version===release.version&&(!release.commit||r.commit===release.commit)){found=true;break}}catch{}await new Promise(r=>setTimeout(r,4000))}
+  assert(found,'Online release marker does not match this build');
+ }
+ for(const [name,engine,viewport] of [['Chromium desktop',chromium,{width:1440,height:900}],['WebKit tablet',webkit,{width:1024,height:768}],['WebKit mobile',webkit,{width:390,height:844}]]){
+  const browser=await engine.launch({headless:true});
+  try{
+   const page=await browser.newPage({viewport});const errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   page.on('requestfailed',r=>{if(r.resourceType()==='script'||r.resourceType()==='stylesheet')errors.push(r.url()+' '+r.failure()?.errorText)});
+   page.on('response',r=>{if(r.status()>=400&&['script','stylesheet'].includes(r.request().resourceType()))errors.push(r.status()+' '+r.url())});
+   const response=await page.goto(url.href,{waitUntil:'load'});assert(response?.ok(),'Page HTTP failed');
+   await page.locator('html[data-evera-ready="true"]').waitFor({timeout:20000});
+   await page.locator('.subject-portal .subject-tile').first().click();
+   if(await page.locator('.dock').isVisible())await page.getByRole('button',{name:'关闭 AI 右栏'}).click();
+   await page.getByRole('button',{name:'真题与模考',exact:false}).click();
+   await page.getByRole('button',{name:'练习',exact:true}).first().click();
+   await page.locator('.option').first().click();
+   await page.getByRole('button',{name:'下一题',exact:true}).click();
+   await page.reload();await page.locator('html[data-evera-ready="true"]').waitFor();
+   await page.getByRole('button',{name:'继续学习',exact:true}).click();
+   await page.locator('.answer-card .answer-cell.current').waitFor();assert.equal(await page.locator('.answer-card .answer-cell.current').innerText(),'2');
+   if(await page.locator('.dock').isVisible())await page.getByRole('button',{name:'关闭 AI 右栏'}).click();
+   await page.getByRole('button',{name:'返回题库',exact:true}).click();
+   await page.getByRole('button',{name:'考场',exact:true}).first().click();
+   await page.locator('.examroom').waitFor();assert.equal(await page.locator('.dock').count(),0);
+   page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'交卷',exact:true}).click();await page.locator('.shell').waitFor();
+   assert.deepEqual(errors,[]);console.log('PASS '+name+' '+base+' — mount, subject, practice, resume, exam isolation');
+  }finally{await browser.close()}
+ }
+}finally{if(server)server.close()}
