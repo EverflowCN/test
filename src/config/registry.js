@@ -16,7 +16,9 @@ export const subjects=[
  {id:'english2',name:'英语二',score:100,minutes:180,sections:[['完形填空',20],['阅读理解',25],['翻译',1],['写作',2]],topics:['阅读理解','词汇与语法','写作']},
  {id:'politics',name:'政治',score:100,minutes:180,sections:[['单项选择题',16],['多项选择题',17],['分析题',5]],topics:['马克思主义基本原理','思想道德与法治']}
 ];
+export const subjectIcons={'408':'Layers',math2:'Calculator',english2:'Languages',politics:'Scale'};
 export const themes={
+ studio:{name:'Everflow Studio',accent:'#282828',light:['#ffffff','#fafafa','#f0f0f0','#202020','#e9e9e9'],dark:['#222222','#1b1b1b','#303030','#ededed','#393939']},
  ink:{name:'Everflow Ink',accent:'#426d61',light:['#ffffff','#f4f6f4','#e8efeb','#263630','#dce4df'],dark:['#1d2420','#171d1a','#29342e','#e4ece7','#3c4a42']},
  classic:{name:'Everflow Classic',accent:'#b83842',light:['#fff','#f7f5f5','#f6e9ea','#30282a','#e6dfe0'],dark:['#242021','#1e191b','#372a2e','#f3e6e8','#514046']},
  graphite:{name:'Graphite',accent:'#535b6a',light:['#fff','#f5f5f7','#eceef1','#262a32','#e1e3e8'],dark:['#22242a','#191b21','#30343e','#e8e9ee','#434750']},

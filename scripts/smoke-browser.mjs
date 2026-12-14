@@ -49,6 +49,15 @@ try{
    await page.locator('.subject-portal .subject-tile').first().click();
    if(await page.locator('.dock').isVisible())await page.getByRole('button',{name:'关闭 AI 右栏'}).click();
    await page.getByRole('button',{name:'真题与模考',exact:false}).click();
+   await page.getByRole('button',{name:'知识点筛选：全部知识点',exact:true}).click();
+   const picker=page.getByRole('dialog',{name:'知识点筛选',exact:true});
+   await picker.waitFor();
+   await picker.getByRole('button',{name:'下一个选项'}).click();
+   await picker.getByRole('button',{name:'确定',exact:true}).click();
+   assert(await page.getByRole('button',{name:'知识点筛选：数据结构',exact:true}).isVisible());
+   await page.getByRole('button',{name:'知识点筛选：数据结构',exact:true}).click();
+   await picker.press('Home');
+   await picker.getByRole('button',{name:'确定',exact:true}).click();
    await page.getByRole('button',{name:'练习',exact:true}).first().click();
    await page.locator('.option').first().click();
    await page.getByRole('button',{name:'下一题',exact:true}).click();
@@ -61,6 +70,11 @@ try{
    await page.locator('.examroom').waitFor();assert.equal(await page.locator('.dock').count(),0);
    page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'交卷',exact:true}).click();await page.locator('.shell').waitFor();
    await page.getByRole('button',{name:'外观与模块',exact:true}).click();
+   await page.getByRole('button',{name:'选择主题：Everflow Studio',exact:true}).click();
+   const themePicker=page.getByRole('dialog',{name:'选择主题',exact:true});
+   await themePicker.getByRole('button',{name:'下一个选项'}).click();
+   await themePicker.getByRole('button',{name:'确定',exact:true}).click();
+   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('evera-next-demo-v1')).theme==='ink');
    await page.getByLabel('每次进入网站显示考研倒计时').check();
    await page.getByRole('button',{name:'预览倒计时',exact:true}).click();
    await intro.waitFor();await page.getByRole('button',{name:'进入学习',exact:false}).click();

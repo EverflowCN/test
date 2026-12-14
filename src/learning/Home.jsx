@@ -1,7 +1,7 @@
 import React from 'react';
 import {Heading,Icon,Button} from '../ui/primitives.jsx';
 import {courses,questions,resources} from '../content/demo.js';
-import {subjects,modules,visible} from '../config/registry.js';
+import {subjects,modules,visible,subjectIcons} from '../config/registry.js';
 export function Home({state,go,patch}){
  const last=state.lastLearning,sub=subjects.find(s=>s.id===last?.subject);
  const canResume=last&&sub&&modules.some(m=>m.id===last.page&&visible(m,state));
@@ -10,7 +10,7 @@ export function Home({state,go,patch}){
  <div className="landing-intro"><small className="eyebrow">EVERFLOW / LEARNING SPACE</small><h1>今天，学些什么？</h1><p>选择一门科目，或从上次学习的位置继续。</p></div>
  {canResume?<section className="resume-panel"><div className="resume-icon"><Icon name={last.page==='bank'?'ClipboardList':last.page==='knowledge'?'BookOpen':'PlayCircle'} size={25}/></div><div className="grow"><small>CONTINUE LEARNING · {sub.name}</small><h2>{last.title}</h2><p>{last.detail||'恢复上次学习位置'}</p></div><Button primary icon="ArrowRight" onClick={()=>{patch({subject:last.subject,resume:last});go(last.page)}}>继续学习</Button></section>:<section className="resume-panel empty-resume"><Icon name="PlayCircle" size={25}/><div><b>从第一次学习开始</b><p>完成一次练习、阅读或课程记录后，此处将显示真实的本地学习进度。</p></div></section>}
  <div className="sectionline landing-label"><h3>选择科目</h3><small>考研学习 · {subjects.length} 门</small></div>
- <div className="subject-portal">{subjects.map((s,i)=><button className="subject-tile" key={s.id} onClick={()=>choose(s.id)}><div className="subject-tile-top"><span className="subject-glyph">{['CS','∫','Aa','政'][i]||s.name.slice(0,2)}</span><Icon name="ArrowRight" size={17}/></div><small>0{i+1} / SUBJECT</small><h2>{s.name}</h2><p>{s.topics.join(' · ')}</p><div className="tile-foot"><span>{s.score} 分 · {s.minutes} 分钟</span><span>进入学习</span></div></button>)}</div>
+ <div className="subject-portal">{subjects.map((s,i)=><button className="subject-tile" key={s.id} onClick={()=>choose(s.id)}><div className="subject-tile-top"><span className="subject-glyph"><Icon name={subjectIcons[s.id]||'BookOpen'} size={26}/></span><Icon name="ArrowRight" size={17}/></div><small>科目 {String(i+1).padStart(2,'0')}</small><h2>{s.name}</h2><p>{s.topics.join(' · ')}</p><div className="tile-foot"><span>{s.score} 分 · {s.minutes} 分钟</span><span>进入学习</span></div></button>)}</div>
  <div className="landing-footer"><small>模拟数据 · 进度保存在本浏览器</small><button className="text-link" onClick={()=>go('settings')}>外观与模块设置</button></div>
  </div>
 }
