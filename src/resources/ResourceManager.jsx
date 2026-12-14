@@ -1,0 +1,4 @@
+import React from 'react';
+import {parseManifest} from './manifest.js';
+import {resources} from '../content/demo.js';
+export function ResourceManager({state,patch}){const [status,S]=React.useState('');return <section><h3>教材与资料清单</h3><p className="notice">导入授权 JSON 文本资源，PDF 页级解析及真实云存储后续接入。本地导入，不执行脚本。</p><input type="file" accept=".json,application/json" onChange={async e=>{const el=e.target,f=el.files?.[0];if(!f)return;try{if(f.size>2000000)throw Error('文件大于 2 MB');const rows=parseManifest(await f.text(),[...resources,...(state.importedResources||[])]);patch(s=>({importedResources:[...(s.importedResources||[]),...rows]}));S('已导入 '+rows.length+' 条，打开知识库查看')}catch(err){S(String(err.message||err))}el.value=''}}/><p className="notice" role="status">{status||'已导入 '+(state.importedResources||[]).length+' 条个人资源'}</p></section>}

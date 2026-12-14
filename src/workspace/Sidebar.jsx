@@ -1,0 +1,4 @@
+import React from 'react';
+import {modules,visible} from '../config/registry.js';
+import {Icon} from '../ui/primitives.jsx';
+export function Sidebar({state,page,go,patch}){return <aside className={'sidebar '+(!state.left?'collapsed':'')}><div className="brand"><div className="logo">e.</div>{state.left&&<div>evera<span>EVERFLOW</span></div>}</div><button className="navitem" onClick={()=>patch({left:!state.left})}><Icon name="PanelLeftClose"/>{state.left&&'折叠导航'}</button>{['学习','工作区','管理'].map(group=><section key={group}>{state.left&&<small>{group}</small>}{modules.filter(m=>m.group===group&&visible(m,state)).map(m=><button key={m.id} title={m.name} aria-label={m.name} className={'navitem '+(page===m.id?'active':'')} onClick={()=>go(m.id)}><Icon name={m.icon}/>{state.left&&m.name}</button>)}</section>)}<div className="sidebottom"><span className="avatar">E</span>{state.left&&<div>个人学习空间<small>本地模拟账户</small></div>}</div></aside>}

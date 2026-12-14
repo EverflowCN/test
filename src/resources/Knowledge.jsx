@@ -1,0 +1,4 @@
+import React from 'react';
+import {Heading,Icon,Button} from '../ui/primitives.jsx';
+import {resources} from '../content/demo.js';
+export function Knowledge({state,setContext}){const catalog=[...resources,...(state.importedResources||[])];const [selected,S]=React.useState(catalog[0]);return <><Heading eyebrow="RESOURCE LIBRARY" title="知识库与教材" desc="教材、章节、题目和课程通过统一考点索引连接。"/><div className="resource-grid"><div>{catalog.map(r=><button className={'resource '+(r.id===selected.id?'active':'')} key={r.id} onClick={()=>{S(r);setContext(r)}}><Icon name="BookOpen"/><span>{r.title}<small>{r.edition}</small></span></button>)}</div><article className="reading"><small>{selected.edition} / {selected.chapter}</small><h2>{selected.chapter}</h2><p>{selected.excerpt}</p><hr/><small>{selected.rights} · 资源清单页 {selected.page} · 未核验教材原文</small><div className="toolbar"><Button onClick={()=>setContext(selected)} icon="MessageSquare">向 AI 提问</Button></div></article></div></>}

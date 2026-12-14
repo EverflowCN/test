@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "resources": [
+    {
+      "id": "demo-extra-01",
+      "subject": "408",
+      "title": "自编数据结构补充讲义",
+      "edition": "DEMO 1",
+      "chapter": "二叉树",
+      "topic": "数据结构",
+      "page": 1,
+      "excerpt": "非空二叉树中，采用二叉链表时，空指针域数为 n+1。",
+      "rights": "原创示例；非真实教材",
+      "format": "text"
+    }
+  ]
+}
