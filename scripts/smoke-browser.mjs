@@ -48,7 +48,15 @@ try{
    assert.equal(await intro.count(),0);
    await page.locator('.subject-portal .subject-tile').first().click();
    if(await page.locator('.dock').isVisible())await page.getByRole('button',{name:'关闭 AI 右栏'}).click();
-   await page.getByRole('button',{name:'真题与模考',exact:false}).click();
+   await page.locator('.subject-portal .subject-tile').filter({hasText:'知识图谱'}).click();
+   await page.locator('.graph-frame[data-graph-state="ready"]').waitFor({timeout:30000});
+   assert(await page.locator('.graph-canvas canvas').count()>0);
+   await page.locator('.graph-list-item').filter({hasText:'操作系统'}).first().click();
+   await page.getByRole('button',{name:'局部关系',exact:true}).click();
+   await page.locator('.graph-frame[data-graph-state="ready"]').waitFor({timeout:30000});
+   await page.getByRole('button',{name:'返回全局',exact:true}).click();
+   await page.locator('.graph-frame[data-graph-state="ready"]').waitFor({timeout:30000});
+   await page.getByRole('button',{name:'题库与考场',exact:true}).click();
    await page.getByRole('button',{name:'知识点筛选：全部知识点',exact:true}).click();
    const picker=page.getByRole('dialog',{name:'知识点筛选',exact:true});
    await picker.waitFor();

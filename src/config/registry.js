@@ -4,6 +4,7 @@ export const modules=[
  {id:'courses',name:'课程中心',icon:'PlayCircle',group:'学习'},
  {id:'bank',name:'题库与考场',icon:'ClipboardList',group:'学习'},
  {id:'knowledge',name:'知识库与教材',icon:'BookOpen',group:'学习'},
+ {id:'graph',name:'知识图谱',icon:'Network',group:'学习'},
  {id:'wrong',name:'错题复习',icon:'RotateCcw',group:'学习'},
  {id:'chat',name:'AI 助手',icon:'MessageSquare',group:'工作区'},
  {id:'notes',name:'我的笔记',icon:'NotebookPen',group:'工作区'},
