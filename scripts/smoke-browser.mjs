@@ -56,6 +56,17 @@ try{
    await page.locator('.graph-frame[data-graph-state="ready"]').waitFor({timeout:30000});
    await page.getByRole('button',{name:'返回全局',exact:true}).click();
    await page.locator('.graph-frame[data-graph-state="ready"]').waitFor({timeout:30000});
+   await page.getByRole('button',{name:'打开知识画布',exact:true}).click();
+   await page.locator('.canvas-frame[data-canvas-state="ready"]').waitFor({timeout:30000});
+   assert(await page.locator('.react-flow__node').count()>0);
+   await page.getByLabel('画布笔记内容').fill('回归测试笔记');
+   await page.getByRole('button',{name:'添加笔记节点',exact:true}).click();
+   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('evera-next-demo-v1')).canvasDrafts?.['408']?.nodes.some(n=>n.text==='回归测试笔记'));
+   await page.getByRole('button',{name:'返回知识图谱',exact:true}).click();
+   await page.getByRole('button',{name:'打开知识画布',exact:true}).click();
+   await page.locator('.canvas-frame[data-canvas-state="ready"]').waitFor({timeout:30000});
+   await page.locator('.react-flow__node').filter({hasText:'回归测试笔记'}).waitFor();
+   const dl=page.waitForEvent('download');await page.getByRole('button',{name:'导出 Obsidian Canvas',exact:true}).click();assert.equal((await dl).suggestedFilename(),'Everflow-408.canvas');
    await page.getByRole('button',{name:'题库与考场',exact:true}).click();
    await page.getByRole('button',{name:'知识点筛选：全部知识点',exact:true}).click();
    const picker=page.getByRole('dialog',{name:'知识点筛选',exact:true});

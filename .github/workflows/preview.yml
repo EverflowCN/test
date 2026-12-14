@@ -22,6 +22,8 @@ jobs:
           test -f dist/safe.html
           test -f dist/release.json
           test -s dist/graph/engine-v027.js
+          test -s dist/canvas/engine-v028.js
+          test -s dist/THIRD_PARTY_NOTICES.txt
           ! grep -q '/src/main.jsx' dist/index.html
           node -e "const r=require('./dist/release.json');if(!require('fs').existsSync('dist/'+r.bundle))process.exit(1)"
       - uses: actions/upload-artifact@v4

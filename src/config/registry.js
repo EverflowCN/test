@@ -7,6 +7,7 @@ export const modules=[
  {id:'graph',name:'知识图谱',icon:'Network',group:'学习'},
  {id:'wrong',name:'错题复习',icon:'RotateCcw',group:'学习'},
  {id:'chat',name:'AI 助手',icon:'MessageSquare',group:'工作区'},
+ {id:'canvas',name:'知识画布',icon:'Network',group:'工作区'},
  {id:'notes',name:'我的笔记',icon:'NotebookPen',group:'工作区'},
  {id:'settings',name:'外观与模块',icon:'Settings',group:'管理',required:true},
  {id:'admin',name:'考试管理',icon:'ShieldCheck',group:'管理',admin:true,required:true}
